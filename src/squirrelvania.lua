@@ -60,10 +60,17 @@ end
 function _update()
     on_ground(player)
     if player.on_ground then
-        if btnp(❎) then player.speed.y = -4 end
-        if btn(➡️) then player.speed.x = 2.0
-        elseif btn(⬅️) then player.speed.x = -2.0
-        else player.speed.x = 0.0 end
+        local running = player.speed.x ~= 0
+        if btnp(❎) then
+            player.speed.y = -4
+            player.speed.x += running and sgn(player.speed.x) or 0
+        else
+            if btn(➡️) then player.speed.x += 0.2
+            elseif btn(⬅️) then player.speed.x -= 0.2
+            elseif player.speed.x > 0 then player.speed.x -= min(0.5, player.speed.x)
+            elseif player.speed.x < 0 then player.speed.x += min(0.5, abs(player.speed.x)) end
+            player.speed.x = max(-2, min(player.speed.x, 2))
+        end
     else
         player.speed.y += 0.5
     end
@@ -73,7 +80,7 @@ end
 
 function draw(body)
     if not intersect(body, camera) then return end 
-    spr(body.sprite, body.x - camera.x, body.y - camera.y, body.width / 8, body.height / 8)
+    spr(body.sprite, flr(body.x - camera.x), flr(body.y - camera.y), body.width / 8, body.height / 8)
 end
 
 function _draw()
@@ -81,7 +88,10 @@ function _draw()
     rectfill(0, 110, 128, 128, 3)
     foreach(world, function(block) if block.sprite then draw(block) end end)
     draw(player)
-    print("pos: "..player.x.."x"..player.y, 1, 1 ,7)
-    print("speed: "..player.speed.x.."x"..player.speed.y, 1, 11, 7)
-    print("camera:"..camera.x.."x"..camera.y,1, 21, 7)
+    print("pos: "..player.x, 1, 1 ,7)
+    print(" x "..player.y, 40, 1, 7)
+    print("speed: "..player.speed.x, 1, 11, 7)
+    print(" x "..player.speed.y, 42, 11, 7)
+    print("camera:"..camera.x,1, 21, 7)
+    print(" x "..camera.y, 52, 21, 7)
 end
