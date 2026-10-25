@@ -5,6 +5,7 @@ __lua__
 -- v 0.1
 #include src/common/rect.lua
 #include src/common/body.lua
+#include src/common/boundaries.lua
 #include src/squirrelvania.lua
 
 __gfx__

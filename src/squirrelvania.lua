@@ -4,15 +4,17 @@ function _init()
     --player.speed.y = 1
     camera = body_class.new(-60, 0, 128, 128)
     world = {
-        body_class.new(-1, 0, 1, 130), -- left limit
-        body_class.new(200, 1, 1, 130), -- right limit
-        body_class.new(0, 110, 210, 24), -- bottom limit
+        body_class.new(-31, 0, 1, 130), -- left limit
+        body_class.new(300, 1, 1, 130), -- right limit
+        body_class.new(-35, 110, 350, 24), -- bottom limit
         body_class.new(32, 102, 8, 8, 1),
         body_class.new(96, 102, 8, 4, 1),
         body_class.new(148, 94, 8, 4, 1),
         body_class.new(116, 86, 8, 4, 1),
         body_class.new(84, 78, 8, 4, 1),
+        body_class.new(248, 94, 8, 4, 1),
     }
+    x_speed_limit = boundaries_class.new(-3, 3)
 end
 
 function check_and_run_speed(body)
@@ -25,25 +27,25 @@ function check_and_run_speed(body)
                 dist = min(dist, d)
             end
         end
-        if dist < flr(abs(speed)) then
-            body.speed[axis] = sgn(speed) * min(abs(speed), dist)
-        end
+        return boundaries_class.new(-1 * dist, dist)
     end
 
+    local x_limit = boundaries_class.new(-128, 128)
     if body.speed.x > 0 then
-        fix_speed(vertical_overlap, function (a, b) return b.x - right(a) end, "x")
+        x_limit = fix_speed(vertical_overlap, function (a, b) return b.x - right(a) end, "x")
     elseif body.speed.x < 0 then
-        fix_speed(vertical_overlap, function (a, b) return a.x - right(b) end, "x")
+        x_limit = fix_speed(vertical_overlap, function (a, b) return a.x - right(b) end, "x")
     end
-
+    body.speed.x = x_limit:limit(body.speed.x)
     body.x += body.speed.x
 
+    local y_limit = boundaries_class.new(-128, 128)
     if body.speed.y > 0 then
-        fix_speed(horizontal_overlap, function (a, b) return b.y - bottom(a) end, "y")
+        y_limit = fix_speed(horizontal_overlap, function (a, b) return b.y - bottom(a) end, "y")
     elseif body.speed.y < 0 then
-        fix_speed(horizontal_overlap, function (a, b) return a.y - bottom(b) end, "y")
+        y_limit = fix_speed(horizontal_overlap, function (a, b) return a.y - bottom(b) end, "y")
     end
-
+    body.speed.y = y_limit:limit(body.speed.y)
     body.y += (body.speed.y > 0 and flr or ceil)(body.speed.y)
 end
 
@@ -69,7 +71,7 @@ function _update()
             elseif btn(⬅️) then player.speed.x -= 0.2
             elseif player.speed.x > 0 then player.speed.x -= min(0.5, player.speed.x)
             elseif player.speed.x < 0 then player.speed.x += min(0.5, abs(player.speed.x)) end
-            player.speed.x = max(-2, min(player.speed.x, 2))
+            player.speed.x = x_speed_limit:limit(player.speed.x)
         end
     else
         player.speed.y += 0.5
