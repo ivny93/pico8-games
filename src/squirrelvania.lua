@@ -18,8 +18,7 @@ function _init()
 end
 
 function check_and_run_speed(body)
-    function fix_speed(overlap_fn, dist_fn, axis)
-        local speed = body.speed[axis]
+    function get_speed_boundaries(overlap_fn, dist_fn)
         local dist = 128
         for elem in all(world) do
             local d = dist_fn(body, elem)
@@ -32,18 +31,18 @@ function check_and_run_speed(body)
 
     local x_limit = boundaries_class.new(-128, 128)
     if body.speed.x > 0 then
-        x_limit = fix_speed(vertical_overlap, function (a, b) return b.x - right(a) end, "x")
+        x_limit = get_speed_boundaries(vertical_overlap, function (a, b) return b.x - right(a) end)
     elseif body.speed.x < 0 then
-        x_limit = fix_speed(vertical_overlap, function (a, b) return a.x - right(b) end, "x")
+        x_limit = get_speed_boundaries(vertical_overlap, function (a, b) return a.x - right(b) end)
     end
     body.speed.x = x_limit:limit(body.speed.x)
     body.x += body.speed.x
 
     local y_limit = boundaries_class.new(-128, 128)
     if body.speed.y > 0 then
-        y_limit = fix_speed(horizontal_overlap, function (a, b) return b.y - bottom(a) end, "y")
+        y_limit = get_speed_boundaries(horizontal_overlap, function (a, b) return b.y - bottom(a) end)
     elseif body.speed.y < 0 then
-        y_limit = fix_speed(horizontal_overlap, function (a, b) return a.y - bottom(b) end, "y")
+        y_limit = get_speed_boundaries(horizontal_overlap, function (a, b) return a.y - bottom(b) end)
     end
     body.speed.y = y_limit:limit(body.speed.y)
     body.y += (body.speed.y > 0 and flr or ceil)(body.speed.y)
