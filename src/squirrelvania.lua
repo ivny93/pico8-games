@@ -1,5 +1,5 @@
 function _init()
-    player = body_class.new(0, 64, 8, 4, 0)
+    player = body_class.new(0, 64, 8, 8, 0)
     player.on_ground = false
     --player.speed.y = 1
     camera = body_class.new(-60, 0, 128, 128)
@@ -7,12 +7,18 @@ function _init()
         body_class.new(-31, 0, 1, 130), -- left limit
         body_class.new(300, 1, 1, 130), -- right limit
         body_class.new(-35, 110, 350, 24), -- bottom limit
-        body_class.new(32, 102, 8, 8, 1),
-        body_class.new(96, 102, 8, 4, 1),
-        body_class.new(148, 94, 8, 4, 1),
-        body_class.new(116, 86, 8, 4, 1),
-        body_class.new(84, 78, 8, 4, 1),
-        body_class.new(248, 94, 8, 4, 1),
+        body_class.new(32, 102, 8, 8, 16),
+        body_class.new(40, 102, 8, 8, 16),
+        body_class.new(48, 102, 8, 8, 16),
+        body_class.new(80, 90, 8, 8, 17),
+        body_class.new(88, 90, 8, 8, 17),
+        body_class.new(96, 90, 8, 8, 17),
+        body_class.new(104, 90, 8, 8, 17),
+        body_class.new(112, 90, 8, 8, 16),
+        body_class.new(152, 93, 8, 8, 17),
+        body_class.new(160, 93, 8, 8, 16),
+        body_class.new(168, 93, 8, 8, 17),
+        body_class.new(176, 93, 8, 8, 17),
     }
     x_speed_limit = boundaries_class.new(-3, 3)
 end
@@ -61,15 +67,13 @@ end
 function _update()
     on_ground(player)
     if player.on_ground then
-        local running = player.speed.x ~= 0
         if btnp(❎) then
-            player.speed.y = -4
-            player.speed.x += running and sgn(player.speed.x) or 0
+            player.speed.y = -4.5
         else
             if btn(➡️) then player.speed.x += 0.2
             elseif btn(⬅️) then player.speed.x -= 0.2
-            elseif player.speed.x > 0 then player.speed.x -= min(0.5, player.speed.x)
-            elseif player.speed.x < 0 then player.speed.x += min(0.5, abs(player.speed.x)) end
+            elseif player.speed.x > 0 then player.speed.x -= min(1, player.speed.x)
+            elseif player.speed.x < 0 then player.speed.x += min(1, abs(player.speed.x)) end
             player.speed.x = x_speed_limit:limit(player.speed.x)
         end
     else
@@ -77,11 +81,12 @@ function _update()
     end
     check_and_run_speed(player)
     camera.x += player.speed.x
+    if player.speed.x ~= 0 then player.face_left = player.speed.x < 0 end
 end
 
 function draw(body)
     if not intersect(body, camera) then return end 
-    spr(body.sprite, flr(body.x - camera.x), flr(body.y - camera.y), body.width / 8, body.height / 8)
+    spr(body.sprite, flr(body.x - camera.x), flr(body.y - camera.y), body.width / 8, body.height / 8, body.face_left)
 end
 
 function _draw()
