@@ -1,3 +1,4 @@
+-- REQUIRES src/common/rect.lua
 body_class = {
     new = function(x_, y_, w_, h_, s_)
         local body = rect_class.new(x_, y_, w_, h_)

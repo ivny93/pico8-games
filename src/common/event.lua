@@ -17,7 +17,7 @@ event_class = {
     check = function()
         local t = time()
         for event in all(_events) do
-            if event.end_t >= t then
+            if event.end_t <= t then
                 event.callback()
                 if event.repeated then
                     event.end_t = t + event.time_gap
