@@ -1,20 +1,34 @@
 function shoot()
-    if not enemies or #enemies == 0 then return end
     local bullet = body_class.new(player.x + (player.width / 2), player.y, 1, 2, 16)
     bullet.speed.y = -1
     add(bullets, bullet)
 end
 
+function add_bullet_up()
+    local powerup = body_class.new(12, 8, 8, 6, 24)
+    powerup.on_hit = function() shoot_event.time_gap -= 0.3 end
+    add(powerups, powerup)
+end
+
+function add_army_up()
+    local powerup = body_class.new(108, 8, 8, 6, 25)
+    powerup.on_hit = function() shoot_event.time_gap -= 0.3 end
+    add(powerups, powerup)
+end
+
 function _init()
     player = body_class.new(64, 118, 6, 6, 0)
     bullets = {}
-    event_class.new(1, shoot, true)
+    shoot_event = event_class.new(1, shoot, true)
 
-    bullet_up = {}
-    add(bullet_up, body_class.new(12, 8, 8, 7, 24))
+    blocks = {
+        rect_class.new(24, 96, 8, 8),
+        rect_class.new(96, 96, 8, 8)
+    }
 
-    army_up = {}
-    add(army_up, body_class.new(108, 8, 8, 7, 25))
+    powerups = {}
+    add_army_up()
+    add_bullet_up()
 
     enemies = {}
     add(enemies, body_class.new(40, 20, 4, 4, 32))
@@ -31,14 +45,20 @@ function _update()
         bullet.y += bullet.speed.y
         if bullet.y <= 0 then del(bullets, bullet) end
 
-        for enemy in all(enemies) do
-            if intersect(bullet, enemy) then
-                del(enemies, enemy)
-                del(bullets, bullet)
-                break
+        local check_hit = function(list, unbreakable)
+            for item in all(list) do
+                if intersect(bullet, item) then
+                    if item.on_hit then item.on_hit() end
+                    if not unbreakable then del(list, item) end
+                    return true
+                end
             end
+            return false            
         end
+        local hit = check_hit(blocks, true) or check_hit(powerups) or check_hit(enemies)
+        if hit then del(bullets, bullet) end
     end
+    if not enemies or #enemies == 0 then shoot_event.repeated = false end
 
    if btn(⬅️) and player.x > 8 then player.x -= 2
    elseif btn(➡️) and player.x + player.width < 120 then player.x += 2 end
@@ -53,8 +73,7 @@ function _draw()
     for enemy in all(enemies) do
         draw(enemy)
     end
-    for up in all(army_up) do draw(up) end
-    for up in all(bullet_up) do draw(up) end
+    for powerup in all(powerups) do draw(powerup) end
     for bullet in all(bullets) do draw(bullet) end
     draw(player)
 end
