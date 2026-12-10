@@ -5,14 +5,30 @@ function shoot()
 end
 
 function add_bullet_up()
-    local powerup = body_class.new(12, 8, 8, 6, 24)
-    powerup.on_hit = function() shoot_event.time_gap -= 0.3 end
+    local powerup = body_class.new(8, 8, 16, 9, 22)
+    powerup.life = 999
+    function powerup:on_hit()
+        self.life -= 1
+        if self.life == 0 then
+            shoot_event.time_gap -= 0.3
+            return true
+        end
+        return false
+    end
     add(powerups, powerup)
 end
 
 function add_army_up()
-    local powerup = body_class.new(108, 8, 8, 6, 25)
-    powerup.on_hit = function() shoot_event.time_gap -= 0.3 end
+    local powerup = body_class.new(104, 8, 16, 9, 24)
+    powerup.life = 10
+    function powerup:on_hit()
+        self.life -= 1
+        if self.life == 0 then
+            shoot_event.time_gap -= 0.3
+            return true
+        end
+        return false
+    end
     add(powerups, powerup)
 end
 
@@ -25,6 +41,9 @@ function _init()
         rect_class.new(24, 96, 8, 8),
         rect_class.new(96, 96, 8, 8)
     }
+    for block in all(blocks) do
+        block.on_hit = function() return false end
+    end
 
     powerups = {}
     add_army_up()
@@ -45,17 +64,20 @@ function _update()
         bullet.y += bullet.speed.y
         if bullet.y <= 0 then del(bullets, bullet) end
 
-        local check_hit = function(list, unbreakable)
+        local check_hit = function(list)
             for item in all(list) do
                 if intersect(bullet, item) then
-                    if item.on_hit then item.on_hit() end
-                    if not unbreakable then del(list, item) end
+                    if item.on_hit then
+                        if item:on_hit() then del(list, item) end
+                    else
+                        del(list, item)
+                    end
                     return true
                 end
             end
             return false            
         end
-        local hit = check_hit(blocks, true) or check_hit(powerups) or check_hit(enemies)
+        local hit = check_hit(blocks) or check_hit(powerups) or check_hit(enemies)
         if hit then del(bullets, bullet) end
     end
     if not enemies or #enemies == 0 then shoot_event.repeated = false end
@@ -73,7 +95,19 @@ function _draw()
     for enemy in all(enemies) do
         draw(enemy)
     end
-    for powerup in all(powerups) do draw(powerup) end
+    for powerup in all(powerups) do
+        draw(powerup)
+        print(
+            powerup.life,
+            powerup.x + (function()
+                if powerup.life > 99 then return 2
+                elseif powerup.life > 9 then return 4
+                else return 6 end
+            end)(),
+            powerup.y + 2,
+            7
+        )
+    end
     for bullet in all(bullets) do draw(bullet) end
     draw(player)
 end
